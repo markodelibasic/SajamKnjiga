@@ -19,6 +19,6 @@ namespace SajamKnjiga.Models
 
         public List<Posetilac> Kupili { get; set; } = new List<Posetilac>();
 
-        public List<Posetilac> ListaZelja { get; set; } = new List<Posetilac>()
+        public List<Posetilac> ListaZelja { get; set; } = new List<Posetilac>();
     }
 }
