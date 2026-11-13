@@ -19,16 +19,39 @@ namespace SajamKnjiga
     /// </summary>
     public partial class MainWindow : Window
     {
+
+        private List<Autor> autori = new List<Autor>();
+        private List<Izdavac> izdavaci = new List<Izdavac>();
+        private List<Knjiga> knjige = new List<Knjiga>();
+        private List<Posetilac> posetioci = new List<Posetilac>();
+        private List<Kupovina> kupovine = new List<Kupovina>();
         public MainWindow()
         {
             InitializeComponent();
 
+            PodaciStorage.UcitajSve(
+                out autori,
+                out izdavaci,
+                out knjige,
+                out posetioci,
+                out kupovine);
+        }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            PodaciStorage.SacuvajSve(
+                autori,
+                izdavaci,
+                knjige,
+                posetioci,
+                kupovine);
+
+            base.OnClosed(e);
         }
 
 
 
-        
+
 
 
     }
