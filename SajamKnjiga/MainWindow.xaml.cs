@@ -12,6 +12,9 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Collections.Generic;
 
+using SajamKnjiga.Services;
+using System.Linq;
+
 namespace SajamKnjiga
 {
     /// <summary>
@@ -35,7 +38,9 @@ namespace SajamKnjiga
                 out knjige,
                 out posetioci,
                 out kupovine);
+
         }
+
 
         protected override void OnClosed(EventArgs e)
         {
