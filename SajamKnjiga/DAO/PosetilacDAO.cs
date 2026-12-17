@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SajamKnjiga.Models;
 using SajamKnjiga.Storage;
+using SajamKnjiga.Observer;
 
 namespace SajamKnjiga.DAO;
 
@@ -12,6 +13,8 @@ public class PosetilacDAO
     private readonly List<Posetilac> _posetioci;
     private readonly Storage<Posetilac> _storage;
     private readonly AdresaDAO _adresaDAO;
+
+    public Subject PosetilacSubject;
 
     public PosetilacDAO(AdresaDAO adresaDAO)
     {
@@ -27,6 +30,8 @@ public class PosetilacDAO
                 ?? throw new InvalidOperationException(
                     "Adresa posetioca nije pronadjena.");
         }
+
+        PosetilacSubject = new Subject();
     }
 
     private int GenerateId()
@@ -58,6 +63,8 @@ public class PosetilacDAO
         _posetioci.Add(posetilac);
         _storage.Save(_posetioci);
 
+        PosetilacSubject.NotifyObservers();
+
         return posetilac;
     }
 
@@ -87,6 +94,8 @@ public class PosetilacDAO
 
         _storage.Save(_posetioci);
 
+        PosetilacSubject.NotifyObservers();
+
         return oldPosetilac;
     }
 
@@ -112,6 +121,8 @@ public class PosetilacDAO
 
         _adresaDAO.RemoveAdresa(posetilac.AdresaId);
 
+        PosetilacSubject.NotifyObservers();
+
         return posetilac;
     }
 
@@ -124,5 +135,10 @@ public class PosetilacDAO
     public List<Posetilac> GetAllPosetioci()
     {
         return _posetioci;
+    }
+
+    public void Save()
+    {
+        _storage.Save(_posetioci);
     }
 }

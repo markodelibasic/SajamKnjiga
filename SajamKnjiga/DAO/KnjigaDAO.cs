@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SajamKnjiga.Models;
 using SajamKnjiga.Storage;
+using SajamKnjiga.Observer;
 
 namespace SajamKnjiga.DAO;
 
@@ -12,6 +13,8 @@ public class KnjigaDAO
     private readonly List<Knjiga> _knjige;
     private readonly Storage<Knjiga> _storage;
     private readonly IzdavacDAO _izdavacDAO;
+
+    public Subject KnjigaSubject;
 
     public KnjigaDAO(IzdavacDAO izdavacDAO)
     {
@@ -29,6 +32,8 @@ public class KnjigaDAO
 
             knjiga.Izdavac.Knjige.Add(knjiga);
         }
+
+        KnjigaSubject = new Subject();
     }
 
     private int GenerateId()
@@ -63,6 +68,8 @@ public class KnjigaDAO
 
         _storage.Save(_knjige);
 
+        KnjigaSubject.NotifyObservers();
+
         return knjiga;
     }
 
@@ -90,6 +97,8 @@ public class KnjigaDAO
         noviIzdavac.Knjige.Add(oldKnjiga);
 
         _storage.Save(_knjige);
+
+        KnjigaSubject.NotifyObservers();
 
         return oldKnjiga;
     }
@@ -120,6 +129,8 @@ public class KnjigaDAO
 
         _storage.Save(_knjige);
 
+        KnjigaSubject.NotifyObservers();
+
         return knjiga;
     }
 
@@ -132,5 +143,10 @@ public class KnjigaDAO
     public List<Knjiga> GetAllKnjige()
     {
         return _knjige;
+    }
+
+    public void Save()
+    {
+        _storage.Save(_knjige);
     }
 }

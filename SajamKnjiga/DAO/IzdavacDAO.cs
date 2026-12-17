@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SajamKnjiga.Models;
 using SajamKnjiga.Storage;
+using SajamKnjiga.Observer;
 
 namespace SajamKnjiga.DAO;
 
@@ -12,6 +13,8 @@ public class IzdavacDAO
     private readonly List<Izdavac> _izdavaci;
     private readonly Storage<Izdavac> _storage;
     private readonly AutorDAO _autorDAO;
+
+    public Subject IzdavacSubject;
 
     public IzdavacDAO(AutorDAO autorDAO)
     {
@@ -30,6 +33,7 @@ public class IzdavacDAO
                         "Sef izdavaca nije pronadjen.");
             }
         }
+        IzdavacSubject = new Subject();
     }
 
     private int GenerateId()
@@ -78,6 +82,8 @@ public class IzdavacDAO
         _izdavaci.Add(izdavac);
         _storage.Save(_izdavaci);
 
+        IzdavacSubject.NotifyObservers();
+
         return izdavac;
     }
 
@@ -94,6 +100,8 @@ public class IzdavacDAO
         oldIzdavac.SefIzdavacaId = sef?.Id;
 
         _storage.Save(_izdavaci);
+
+        IzdavacSubject.NotifyObservers();
 
         return oldIzdavac;
     }
@@ -122,6 +130,8 @@ public class IzdavacDAO
 
         _storage.Save(_izdavaci);
 
+        IzdavacSubject.NotifyObservers();
+
         return izdavac;
     }
 
@@ -134,5 +144,10 @@ public class IzdavacDAO
     public List<Izdavac> GetAllIzdavaci()
     {
         return _izdavaci;
+    }
+
+    public void Save()
+    {
+        _storage.Save(_izdavaci);
     }
 }

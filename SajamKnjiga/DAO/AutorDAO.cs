@@ -4,8 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using SajamKnjiga.Models;
 using SajamKnjiga.Storage;
+using SajamKnjiga.Observer;
 
 namespace SajamKnjiga.DAO;
+
+
 
 public class AutorDAO
 {
@@ -13,8 +16,13 @@ public class AutorDAO
     private readonly Storage<Autor> _storage;
     private readonly AdresaDAO _adresaDAO;
 
+    public Subject AutorSubject;
+
+
+
     public AutorDAO(AdresaDAO adresaDAO)
     {
+
         _adresaDAO = adresaDAO;
 
         _storage = new Storage<Autor>("autori.csv");
@@ -27,6 +35,8 @@ public class AutorDAO
                 ?? throw new InvalidOperationException(
                     "Adresa autora nije pronadjena.");
         }
+
+        AutorSubject = new Subject();
     }
 
     private int GenerateId()
@@ -57,6 +67,8 @@ public class AutorDAO
 
         _autori.Add(autor);
         _storage.Save(_autori);
+
+        AutorSubject.NotifyObservers();
 
         return autor;
     }
@@ -91,6 +103,8 @@ public class AutorDAO
 
         _storage.Save(_autori);
 
+        AutorSubject.NotifyObservers();
+
         return oldAutor;
     }
 
@@ -124,6 +138,8 @@ public class AutorDAO
 
         _adresaDAO.RemoveAdresa(autor.AdresaId);
 
+        AutorSubject.NotifyObservers();
+
         return autor;
     }
 
@@ -137,5 +153,12 @@ public class AutorDAO
     {
         return _autori;
     }
+
+    public void Save()
+    {
+        _storage.Save(_autori);
+    }
 }
+
+
 

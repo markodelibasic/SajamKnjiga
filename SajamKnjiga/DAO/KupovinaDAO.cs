@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SajamKnjiga.Models;
 using SajamKnjiga.Storage;
+using SajamKnjiga.Observer;
 
 namespace SajamKnjiga.DAO;
 
@@ -13,6 +14,8 @@ public class KupovinaDAO
     private readonly Storage<Kupovina> _storage;
     private readonly PosetilacDAO _posetilacDAO;
     private readonly KnjigaDAO _knjigaDAO;
+
+    public Subject KupovinaSubject;
 
     private readonly PosetilacKnjigaDAO _posetilacKnjigaDAO;
 
@@ -47,6 +50,8 @@ public class KupovinaDAO
                 kupovina.Knjiga.Kupili.Add(kupovina.Posetilac);
             }
         }
+
+        KupovinaSubject = new Subject();
     }
 
     private int GenerateId()
@@ -105,6 +110,8 @@ public class KupovinaDAO
     kupovina.PosetilacId,
     kupovina.KnjigaId);
 
+        KupovinaSubject.NotifyObservers();
+
         return kupovina;
     }
 
@@ -124,6 +131,8 @@ public class KupovinaDAO
         oldKupovina.Komentar = kupovina.Komentar;
 
         _storage.Save(_kupovine);
+
+        KupovinaSubject.NotifyObservers();
 
         return oldKupovina;
     }
@@ -150,6 +159,8 @@ public class KupovinaDAO
 
         _storage.Save(_kupovine);
 
+        KupovinaSubject.NotifyObservers();
+
         return kupovina;
     }
 
@@ -161,5 +172,10 @@ public class KupovinaDAO
     public List<Kupovina> GetAllKupovine()
     {
         return _kupovine;
+    }
+
+    public void Save()
+    {
+        _storage.Save(_kupovine);
     }
 }
